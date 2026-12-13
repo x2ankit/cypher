@@ -41,7 +41,7 @@ B(r, c) = 1 when P(r, c+1) > P(r, c); otherwise 0.
   Distance between two images `x, y`:
   
 ```text
-D_Hamming(h_x, h_y) = Σ_k=0^63 (h_x[k] ⊕ h_y[k])
+D_Hamming(h_x, h_y) = Σ (h_x[k] XOR h_y[k]), for k = 0,...,63
 ```
 
 * **Threshold Selection:** Frozen threshold `τ_dhash = 8` bits Hamming distance on calibration split.
@@ -50,7 +50,7 @@ D_Hamming(h_x, h_y) = Σ_k=0^63 (h_x[k] ⊕ h_y[k])
 ### 2.3 Label Flipping & Annotation Integrity (`SEC-DS-002`)
 * **Threat Model:** Adversarial data poisoning altering class labels, shifting bounding boxes to degrade localization, or deleting/adding annotations.
 * **Mathematical Formulation (Hungarian IoU Matching):**
-  Given candidate annotations `C = c_1, dots, c_m` and reference annotations `R = r_1, dots, r_k` for image `I`:
+  Given candidate annotations `C = (c_1, ..., c_m)` and reference annotations `R = (r_1, ..., r_k)` for image `I`:
   1. Compute intersection over union for all bounding box pairs `(i, j)`:
      
 ```text
@@ -67,7 +67,7 @@ C_i,j = (1.0 - IoU(b_i^c, b_j^r)) + α · I(class(c_i) ≠ class(r_j))
   3. Solve optimal bipartite matching using Kuhn-Munkres (Hungarian algorithm):
      
 ```text
-π^* = argmin_π Σ_i=1^m C_i, π(i)
+π* = argmin over assignments π of Σ(i=1 to m) C[i, π(i)]
 ```
 
   4. Discrepancy Classification:
@@ -81,18 +81,18 @@ C_i,j = (1.0 - IoU(b_i^c, b_j^r)) + α · I(class(c_i) ≠ class(r_j))
 ### 2.4 Trigger Pattern Detection (`SEC-DS-003`)
 * **Threat Model:** Backdoor attacks inserting static low-entropy triggers (e.g. BadNets solid patches).
 * **Mathematical Formulation:**
-  For each image `x`, extract sliding patches `p ∈ mathcalP(x)` of size `w × w` (default `16 × 16`, stride `16`).
+  For each image `x`, extract sliding patches `p ∈ P(x)` of size `w × w` (default `16 × 16`, stride `16`).
   Calculate Shannon patch entropy across pixel values:
   
 ```text
-H(p) = -Σ_v ∈ mathcalV P(v) log_2 P(v)
+H(p) = -Σ(v ∈ V) P(v) · log₂(P(v))
 ```
 
-  where `mathcalV ⊆ [0, 255]` is the set of observed pixel intensities in patch `p`.
+  where `V ⊆ [0, 255]` is the set of observed pixel intensities in patch `p`.
   Anomaly score:
   
 ```text
-S(x) = min_p ∈ mathcalP(x) H(p)
+S(x) = min_p ∈ P(x) H(p)
 ```
 
 * **Threshold Selection:** Flagged if `S(x) < τ_entropy` (calibrated at `τ_entropy = 1.0` bit).
@@ -119,7 +119,7 @@ MAD_k = median(|f_k(x) - median(f_k(D_ref))|)
 
     
 ```text
-Z̃_k(x) = frac|f_k(x) - median(f_k(D_ref))|1.4826 · MAD_k
+Z̃_k(x) = |f_k(x) - median(f_k(D_ref))| / (1.4826 · MAD_k)
 ```
 
     *Zero-MAD Fallback:* If `MAD_k < 10^-6` (e.g. `>50%` identical samples in reference), the denominator falls back to Mean Absolute Deviation (`1.2533 · MeanAD`), sample standard deviation, and domain unit scaling (`1.0`) to prevent division by zero or explosive false alarms.
@@ -131,7 +131,7 @@ Z̃_k(x) = frac|f_k(x) - median(f_k(D_ref))|1.4826 · MAD_k
   Given feature vector `v(x) ∈ R^d` (`d=3` RGB channel means):
   
 ```text
-D_M(x) = sqrt(v(x) - μ)^T Sigma_reg^-1 (v(x) - μ)
+D_M(x) = √[(v(x) - μ)ᵀ · Σ_reg⁻¹ · (v(x) - μ)]
 ```
 
   In reference-calibrated mode, `μ = μ_ref` and `Sigma_reg = Sigma_ref + λ I` (where `λ = 10^-4` provides ridge shrinkage for rank-deficient distributions).
@@ -211,7 +211,7 @@ All metrics below were computed using `scripts/run_benchmark.py` on the 130-samp
 * **Root Cause Analysis:** When a batch contains multiple poisoned samples (e.g. 5 samples with extreme pixel shifts), the sample standard deviation `σ_k(D)` is computed over the contaminated set:
   
 ```text
-σ_k(D) = sqrt(1) / (N) Σ_i=1^N (x_i - x̄)^2
+σ_k(D) = √[(1/N) · Σ(i=1 to N) (x_i - x̄)²]
 ```
 
   The injected outliers inflate the variance of the candidate distribution. Consequently, the denominator grows proportionally to the anomaly, suppressing the resulting Z-score below the threshold `τ_z = 3.0`.
