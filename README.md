@@ -1,7 +1,6 @@
 <h1 align="center">CYPHER</h1>
 
 <p align="center"><strong>Integrity checks for computer vision datasets, model files and inference records.</strong></p>
-**Integrity checks for computer vision datasets, model files and inference records.**
 
 CYPHER is a Python toolkit for auditing computer vision pipelines. It checks datasets for suspicious samples and annotation changes, verifies model files against cryptographic manifests, and validates inference records. Findings are combined into JSON and standalone HTML reports.
 
