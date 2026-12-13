@@ -99,6 +99,11 @@ CYPHER provides verifiable cryptographic integrity checking and statistical anom
 
 CYPHER enforces an end-to-end pipeline verifying assets at every phase of the vision lifecycle:
 
+![CYPHER System Architecture](assets/system-architecture.svg)
+
+<details>
+<summary>View editable Mermaid source</summary>
+
 ```mermaid
 flowchart TD
     subgraph INGESTION["1. Ingestion Layer"]
@@ -152,6 +157,8 @@ flowchart TD
         D2 --> D4
     end
 ```
+
+</details>
 
 ---
 
