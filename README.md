@@ -104,11 +104,11 @@ These are comparisons against internal baselines on CYPHER's synthetic test set,
 
 The main checks use standard, interpretable methods:
 
-- **dHash:** Convert an image to grayscale, resize to an 8 × 9 grid and compare adjacent pixels. Compare two 64-bit hashes using Hamming distance: (d(h_1,h_2)=\sum_{i=1}^{64}(h_{1i}\oplus h_{2i})). The current threshold is 8.
-- **Annotation matching:** Calculate pairwise bounding-box IoU, then find the minimum-cost assignment with the Hungarian algorithm. (IoU(A,B)=\frac{|A\cap B|}{|A\cup B|}).
-- **Patch entropy:** (H(P)=-\sum_v p(v)\log_2 p(v)). The detector flags unusually low-entropy image patches.
-- **Robust outliers:** Compare image features with a clean reference using the modified Z-score: (M_i=\frac{0.6745(x_i-\operatorname{median}(x))}{MAD}).
-- **OOD score:** Use Mahalanobis distance from the reference RGB feature distribution: (D_M(x)=\sqrt{(x-\mu)^T\Sigma^{-1}(x-\mu)}).
+- **dHash:** Convert an image to grayscale, resize to an 8 × 9 grid and compare adjacent pixels. Compare two 64-bit hashes using Hamming distance: $d(h_1,h_2)=\sum_{i=1}^{64}(h_{1i}\oplus h_{2i})$. The current threshold is 8.
+- **Annotation matching:** Calculate pairwise bounding-box IoU, then find the minimum-cost assignment with the Hungarian algorithm. $IoU(A,B)=\frac{|A\cap B|}{|A\cup B|}$.
+- **Patch entropy:** $H(P)=-\sum_v p(v)\log_2 p(v)$. The detector flags unusually low-entropy image patches.
+- **Robust outliers:** Compare image features with a clean reference using the modified Z-score: $M_i=\frac{0.6745(x_i-\operatorname{median}(x))}{MAD}$.
+- **OOD score:** Use Mahalanobis distance from the reference RGB feature distribution: $D_M(x)=\sqrt{(x-\mu)^T\Sigma^{-1}(x-\mu)}$.
 - **Integrity:** SHA-256 hashes, HMAC or RSA signatures, nonces and chained event hashes detect changes to files and recorded inference events.
 
 The detailed formulas, thresholds, assumptions and failure cases are documented in [Dataset testing and benchmarking](docs/DATASET_TESTING.md).
