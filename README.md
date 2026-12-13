@@ -140,7 +140,13 @@ flowchart TD
         D3["Self-Contained Offline HTML Report"]
         D4["Structured JSON Audit Log"]
 
-        C1 & C2 & C3 & C4 & C5 & C6 & B4 --> D1
+        C1 --> D1
+        C2 --> D1
+        C3 --> D1
+        C4 --> D1
+        C5 --> D1
+        C6 --> D1
+        B4 --> D1
         D1 --> D2
         D2 --> D3
         D2 --> D4
